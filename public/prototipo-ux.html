@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protótipo UX/UI - SuperOfertas Redesign</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b0f19] text-slate-100">
+
+  <!-- ==========================================
+       BANNER SUPERIOR DE APRESENTAÇÃO DO PROTÓTIPO UX
+       ========================================== -->
+  <aside class="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-700 text-white px-4 py-2.5 text-xs font-semibold shadow-lg flex items-center justify-between border-b border-orange-500/40">
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded-full bg-black/30 font-black uppercase text-[10px] tracking-wider text-amber-200 border border-amber-300/30">
+        ✨ Protótipo Interativo UX/UI
+      </span>
+      <span>Reestruturação visual sugerida para o <strong>SuperOfertas</strong>. Clique nas abas e botões para testar!</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleComparativo()" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition text-xs font-bold flex items-center gap-1.5 cursor-pointer border border-white/20">
+        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+        <span>Ver Guia de Melhorias UX</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==========================================
+       1. APP NAVBAR (GLOBAL)
+       ========================================== -->
+  <header class="bg-slate-900/90 border-b border-slate-800/80 backdrop-blur sticky top-0 z-40 px-6 h-16 flex items-center justify-between">
+    <!-- Brand -->
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/20 border border-orange-400/30">
+        <i data-lucide="store" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-heading font-black text-xl text-white tracking-tight">
+            Super<span class="text-orange-500">Ofertas</span>
+          </span>
+          <span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400 text-[10px] font-black border border-orange-500/30">
+            PRO
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Módulos do Sistema -->
+    <nav class="flex items-center gap-1 p-1 bg-slate-950/80 rounded-xl border border-slate-800">
+      <button class="px-3.5 py-1.5 rounded-lg bg-orange-600 text-white font-bold text-xs flex items-center gap-2 shadow-sm">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span>Editor</span>
+      </button>
+      <button class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold text-xs flex items-center gap-2 transition">
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        <span>Catálogo Produtos</span>
+      </button>
+      <button class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold text-xs flex items-center gap-2 transition">
+        <i data-lucide="palette" class="w-4 h-4"></i>
+        <span>Capas & Fundos</span>
+      </button>
+      <button class="px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold text-xs flex items-center gap-2 transition">
+        <i data-lucide="folder-open" class="w-4 h-4"></i>
+        <span>Campanhas Salvas</span>
+      </button>
+    </nav>
+
+    <!-- Status Backend -->
+    <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>API Online</span>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       2. TOPBAR DO DOCUMENTO (Ações Centrais & Formato)
+       Resolve o problema de colocar Salvar/Baixar espremido no painel!
+       ========================================== -->
+  <section class="bg-slate-900 border-b border-slate-800 px-6 py-2.5 flex items-center justify-between gap-4">
+    <!-- Identificação da Campanha & Formato -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="file-edit" class="w-4 h-4 text-orange-400"></i>
+        <input 
+          type="text" 
+          value="Ofertas da Semana Faros" 
+          class="bg-transparent hover:bg-slate-800/80 focus:bg-slate-800 text-white font-bold text-sm px-2 py-1 rounded-lg border border-transparent hover:border-slate-700 focus:border-orange-500 outline-none transition w-64"
+          title="Clique para renomear a campanha"
+        />
+      </div>
+
+      <span class="text-slate-700">|</span>
+
+      <!-- Seletor de Formato Limpo -->
+      <div class="flex items-center gap-1.5 p-1 bg-slate-950 rounded-lg border border-slate-800 text-xs font-semibold">
+        <button id="fmtPost" onclick="setFormat('post')" class="px-2.5 py-1 rounded bg-orange-600 text-white font-bold transition flex items-center gap-1">
+          <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+          <span>Post Feed (1080×1350)</span>
+        </button>
+        <button id="fmtStory" onclick="setFormat('story')" class="px-2.5 py-1 rounded text-slate-400 hover:text-white transition flex items-center gap-1">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Story (1080×1920)</span>
+        </button>
+      </div>
+
+      <!-- Resolução Dropdown Compacto -->
+      <div class="relative">
+        <button class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-750 border border-slate-700 text-xs text-slate-300 font-semibold flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Ultra HD (2x)</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Indicador de Status & Ações Globais -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 text-xs text-slate-400 font-medium mr-2">
+        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>Alterações salvas</span>
+      </div>
+
+      <!-- Botão Secundário: Salvar -->
+      <button class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700 text-slate-200 hover:text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
+        <i data-lucide="save" class="w-4 h-4 text-slate-400"></i>
+        <span>Salvar Campanha</span>
+      </button>
+
+      <!-- Botão Primário: Exportar (Com dropdown para lâmina atual ou todas) -->
+      <div class="relative">
+        <button class="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-orange-600/30 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Exportar Imagens</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-80"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       3. TIMELINE DE LÂMINAS / CARROSSEL (FILMSTRIP)
+       Muito mais intuitivo, mostra todas as páginas em uma linha clara!
+       ========================================== -->
+  <section class="bg-slate-950/90 border-b border-slate-800 px-6 py-2 flex items-center justify-between gap-4">
+    <!-- Lista de Lâminas com Miniaturas -->
+    <div class="flex items-center gap-2 overflow-x-auto custom-scroll py-1 min-w-0">
+      <div class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 mr-2 shrink-0">
+        <i data-lucide="copy" class="w-3.5 h-3.5 text-orange-400"></i>
+        <span>Lâminas do Grupo (3):</span>
+      </div>
+
+      <!-- Slide 1 (Ativo) -->
+      <button class="px-3 py-1.5 rounded-xl bg-orange-600 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-orange-600/30 border border-orange-400/50 shrink-0">
+        <span>#1 Capa & Carnes</span>
+        <span class="px-1.5 py-0.5 rounded bg-orange-800/80 text-[10px] font-mono">9/9</span>
+      </button>
+
+      <!-- Slide 2 -->
+      <button class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-xs flex items-center gap-2 border border-slate-800 hover:border-slate-700 shrink-0 transition">
+        <span>#2 Hortifrúti</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-400">8/9</span>
+      </button>
+
+      <!-- Slide 3 -->
+      <button class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-xs flex items-center gap-2 border border-slate-800 hover:border-slate-700 shrink-0 transition">
+        <span>#3 Mercearia & Bebidas</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-400">6/9</span>
+      </button>
+
+      <!-- Botão Adicionar Lâmina -->
+      <button class="px-3 py-1.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-dashed border-orange-500/40 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>Adicionar Lâmina</span>
+      </button>
+    </div>
+
+    <!-- Controles Rápidos da Lâmina Selecionada -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Duplicar lâmina atual">
+        <i data-lucide="copy" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span class="hidden md:inline">Duplicar</span>
+      </button>
+      <button class="p-1.5 rounded-lg bg-slate-900 hover:bg-red-950/50 border border-slate-800 text-slate-400 hover:text-red-400 text-xs font-semibold flex items-center gap-1.5 transition" title="Excluir lâmina">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+      </button>
+
+      <div class="h-4 w-px bg-slate-800 mx-1"></div>
+
+      <!-- Alternador Modo Foco vs Modo Carrossel Geral -->
+      <div class="flex items-center p-0.5 bg-slate-900 rounded-lg border border-slate-800 text-xs">
+        <button class="px-2.5 py-1 rounded-md bg-slate-800 text-white font-bold flex items-center gap-1 shadow-sm">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-orange-400"></i>
+          <span>Foco</span>
+        </button>
+        <button class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white font-medium flex items-center gap-1 transition">
+          <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
+          <span>Carrossel (3)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CORPO PRINCIPAL (Painel Lateral + Canvas Central)
+       ========================================== -->
+  <main class="flex-1 flex overflow-hidden relative">
+
+    <!-- ========================================
+         4. PAINEL LATERAL ESQUERDO (ESTRUTURADO EM ABAS)
+         Em vez de rolar 2000px de formulário bagunçado,
+         dividido em 4 abas claras de trabalho!
+         ======================================== -->
+    <aside class="w-96 bg-slate-900/95 border-r border-slate-800 flex flex-col shrink-0 shadow-2xl z-20">
+      
+      <!-- Sub-navegação em Abas do Painel -->
+      <div class="grid grid-cols-4 bg-slate-950/80 border-b border-slate-800 p-1 text-xs font-bold">
+        <button onclick="switchTab('produtos')" id="tabBtn-produtos" class="tab-btn active py-2 rounded-lg bg-orange-600 text-white flex flex-col items-center gap-1 transition shadow-sm">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span class="text-[11px]">Produtos</span>
+        </button>
+        <button onclick="switchTab('tema')" id="tabBtn-tema" class="tab-btn py-2 rounded-lg text-slate-400 hover:text-white flex flex-col items-center gap-1 transition">
+          <i data-lucide="image" class="w-4 h-4"></i>
+          <span class="text-[11px]">Capa</span>
+        </button>
+        <button onclick="switchTab('textos')" id="tabBtn-textos" class="tab-btn py-2 rounded-lg text-slate-400 hover:text-white flex flex-col items-center gap-1 transition">
+          <i data-lucide="type" class="w-4 h-4"></i>
+          <span class="text-[11px]">Textos</span>
+        </button>
+        <button onclick="switchTab('estilo')" id="tabBtn-estilo" class="tab-btn py-2 rounded-lg text-slate-400 hover:text-white flex flex-col items-center gap-1 transition">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+          <span class="text-[11px]">Estilo</span>
+        </button>
+      </div>
+
+      <!-- CONTEÚDO DAS ABAS (Scrollável com fluidez) -->
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+
+        <!-- ================= ABA 1: PRODUTOS ================= -->
+        <div id="tab-produtos" class="space-y-4">
+          <!-- Cabeçalho da Lâmina & Capacidade -->
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <span>Produtos da Lâmina #1</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">9 posições no layout Feed (3x3)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/30 text-xs font-black">
+              9 / 9 Cheio
+            </span>
+          </div>
+
+          <!-- Ações Rápidas: Adicionar ou Buscar -->
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+              <input 
+                type="text" 
+                placeholder="Buscar produto no catálogo..." 
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
+              />
+            </div>
+            <button class="px-3 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 transition shrink-0 shadow-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Novo</span>
+            </button>
+          </div>
+
+          <!-- Toggle: Card em Destaque -->
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800/80 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-xs">
+                ★
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-200">Card em Destaque (2×3)</p>
+                <p class="text-[10px] text-slate-400">Ocupa área nobre na primeira posição</p>
+              </div>
+            </div>
+            <input type="checkbox" checked class="w-4 h-4 accent-orange-600 cursor-pointer rounded" />
+          </div>
+
+          <!-- Lista Reordenável de Produtos (Cards Compactos e Elegantes) -->
+          <div class="space-y-2">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Itens posicionados</p>
+            
+            <!-- Item 1 (Destaque) -->
+            <div class="p-2.5 bg-slate-950 rounded-xl border border-amber-500/30 flex items-center gap-3 group hover:border-amber-400/60 transition">
+              <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-300 font-black text-[10px] flex items-center justify-center">#1</span>
+              <div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
+                <span class="text-xs">🥩</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-200 truncate">Picanha Bovina Friboi Peça</p>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-black text-amber-400">R$ 59,90 <span class="text-[10px] font-normal text-slate-400">kg</span></span>
+                  <span class="text-[10px] line-through text-slate-500">R$ 74,90</span>
+                </div>
+              </div>
+              <button class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-white p-1 transition" title="Editar produto">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="p-2.5 bg-slate-950/60 rounded-xl border border-slate-800 flex items-center gap-3 group hover:border-slate-700 transition">
+              <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-400 font-bold text-[10px] flex items-center justify-center">#2</span>
+              <div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
+                <span class="text-xs">🍺</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-200 truncate">Cerveja Heineken Lata 350ml</p>
+                <p class="text-xs font-black text-orange-400">R$ 4,89</p>
+              </div>
+              <button class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-white p-1 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="p-2.5 bg-slate-950/60 rounded-xl border border-slate-800 flex items-center gap-3 group hover:border-slate-700 transition">
+              <span class="w-5 h-5 rounded-md bg-slate-800 text-slate-400 font-bold text-[10px] flex items-center justify-center">#3</span>
+              <div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0">
+                <span class="text-xs">🧀</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-200 truncate">Queijo Mussarela Fatiado 100g</p>
+                <p class="text-xs font-black text-orange-400">R$ 4,99</p>
+              </div>
+              <button class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-white p-1 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= ABA 2: CAPA & TEMA ================= -->
+        <div id="tab-tema" class="space-y-4 hidden">
+          <div>
+            <h3 class="text-sm font-bold text-white">Capa de Fundo & Identidade</h3>
+            <p class="text-[11px] text-slate-400">Escolha a arte base para a lâmina atual ou grupo</p>
+          </div>
+
+          <!-- Seletor de Capa Pré-definida -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-slate-300">Tema Selecionado</label>
+            <div class="relative">
+              <select class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none appearance-none">
+                <option>Post Semanal Faros (Laranja & Azul)</option>
+                <option>Hortifrúti Terça & Quarta (Verde)</option>
+                <option>Sextão da Carne (Vermelho Premium)</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none"></i>
+            </div>
+          </div>
+
+          <!-- Upload de Arte Própria -->
+          <div class="border-2 border-dashed border-slate-800 hover:border-orange-500/50 rounded-2xl p-4 text-center cursor-pointer transition bg-slate-950/40">
+            <i data-lucide="upload-cloud" class="w-7 h-7 text-orange-400 mx-auto mb-2"></i>
+            <p class="text-xs font-bold text-slate-200">Subir Capa Personalizada</p>
+            <p class="text-[10px] text-slate-500 mt-1">PNG ou JPEG até 10MB (1080×1350 ou 1080×1920)</p>
+          </div>
+
+          <!-- Ajuste de Calibração da Capa (Antiga Altura & Offset Topo) -->
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="sliders" class="w-3.5 h-3.5 text-orange-400"></i>
+                <span>Ajuste Fino do Grid da Capa</span>
+              </span>
+              <span class="text-[10px] text-slate-500">Técnico</span>
+            </div>
+            
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>Offset do Topo</span>
+                <span class="font-mono text-orange-400">480px</span>
+              </div>
+              <input type="range" min="200" max="800" value="480" class="w-full accent-orange-600" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>Altura dos Cards</span>
+                <span class="font-mono text-orange-400">230px</span>
+              </div>
+              <input type="range" min="150" max="400" value="230" class="w-full accent-orange-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= ABA 3: TEXTOS ================= -->
+        <div id="tab-textos" class="space-y-4 hidden">
+          <div>
+            <h3 class="text-sm font-bold text-white">Textos e Informações</h3>
+            <p class="text-[11px] text-slate-400">Datas de validade, rodapés e textos flutuantes</p>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-slate-300">Título / Selo Principal</label>
+            <input 
+              type="text" 
+              value="OFERTAS DA SEMANA" 
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-slate-300">Data de Validade</label>
+            <input 
+              type="text" 
+              value="Válido de 14/10 a 19/10 ou enquanto durarem os estoques" 
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-orange-500 focus:outline-none"
+            />
+          </div>
+
+          <button class="w-full py-2.5 rounded-xl bg-orange-600/10 hover:bg-orange-600/20 text-orange-400 border border-orange-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Adicionar Texto Flutuante</span>
+          </button>
+        </div>
+
+        <!-- ================= ABA 4: ESTILO ================= -->
+        <div id="tab-estilo" class="space-y-4 hidden">
+          <div>
+            <h3 class="text-sm font-bold text-white">Identidade Visual & Cores</h3>
+            <p class="text-[11px] text-slate-400">Padronize as cores dos cartazes de preços</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+              <span class="text-[11px] font-semibold text-slate-400">Cor do Preço</span>
+              <div class="flex items-center gap-2">
+                <input type="color" value="#ea580c" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent" />
+                <span class="text-xs font-mono text-slate-300">#EA580C</span>
+              </div>
+            </div>
+            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+              <span class="text-[11px] font-semibold text-slate-400">Fundo dos Cards</span>
+              <div class="flex items-center gap-2">
+                <input type="color" value="#ffffff" class="w-7 h-7 rounded border-none cursor-pointer bg-transparent" />
+                <span class="text-xs font-mono text-slate-300">#FFFFFF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rodapé do Painel com Atalho de Ajustes Avançados -->
+      <div class="p-3 bg-slate-950/80 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span>Lâmina #1 de 3</span>
+        <button onclick="switchTab('tema')" class="text-orange-400 hover:text-orange-300 font-semibold flex items-center gap-1">
+          <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+          <span>Calibrar Grid</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- ========================================
+         5. WORKSPACE DO CANVAS (Área Central Despoluída)
+         O Canvas é o rei da tela. A toolbar técnica sai de cima dele
+         e se torna uma barra flutuante elegante de visualização!
+         ======================================== -->
+    <section class="flex-1 bg-[#070a12] flex flex-col items-center justify-center p-6 relative overflow-auto custom-scroll">
+      
+      <!-- Barra Flutuante de Zoom & Visualização (Estilo Figma/Canva) -->
+      <div class="absolute top-4 bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl shadow-2xl px-3 py-1.5 flex items-center gap-2 z-30">
+        <button class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Reduzir Zoom">
+          <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+        </button>
+        <span class="text-xs font-mono font-bold text-slate-200 px-1">48%</span>
+        <button class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Aumentar Zoom">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        </button>
+        
+        <div class="h-4 w-px bg-slate-800 mx-1"></div>
+
+        <button class="px-2 py-1 rounded-lg hover:bg-slate-800 text-xs text-slate-300 font-semibold flex items-center gap-1 transition">
+          <i data-lucide="maximize" class="w-3.5 h-3.5 text-orange-400"></i>
+          <span>Encaixar</span>
+        </button>
+
+        <div class="h-4 w-px bg-slate-800 mx-1"></div>
+
+        <button class="px-2 py-1 rounded-lg hover:bg-slate-800 text-xs text-slate-300 font-semibold flex items-center gap-1 transition">
+          <i data-lucide="type" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>+ Texto</span>
+        </button>
+      </div>
+
+      <!-- CANVAS PROTOTIPADO (Mockup Fiel ao Encarte Real) -->
+      <div class="relative rounded-2xl shadow-2xl border border-slate-800/90 overflow-hidden bg-slate-900 transition-all duration-300" style="width: 480px; height: 600px;">
+        
+        <!-- Background Imagem da Capa Faros -->
+        <div class="absolute inset-0 bg-gradient-to-b from-amber-700 via-orange-800 to-slate-950 flex flex-col justify-between p-4">
+          
+          <!-- Topo da Capa: Faros Supermercado -->
+          <div class="text-center pt-2">
+            <div class="inline-block px-4 py-1.5 bg-blue-900/90 border border-blue-400/40 rounded-xl shadow-lg">
+              <span class="font-heading font-black text-amber-300 text-lg tracking-wider">FAROS SUPERMERCADO</span>
+            </div>
+            <div class="mt-1">
+              <span class="px-3 py-0.5 rounded-full bg-orange-600 text-white font-extrabold text-[11px] shadow">
+                OFERTAS DA SEMANA
+              </span>
+            </div>
+          </div>
+
+          <!-- Grid dos 9 Produtos do Encarte -->
+          <div class="grid grid-cols-3 gap-2 my-auto px-1">
+            
+            <!-- Card 1 (Destaque 2 colunas) -->
+            <div class="col-span-2 bg-white rounded-xl p-2 shadow-lg border border-amber-400 flex items-center gap-2">
+              <div class="w-16 h-16 bg-slate-100 rounded-lg flex items-center justify-center text-2xl shrink-0">🥩</div>
+              <div>
+                <span class="text-[9px] bg-red-600 text-white font-bold px-1 rounded">SUPER DESTAQUE</span>
+                <p class="text-[11px] font-black text-slate-900 leading-tight">Picanha Friboi Peça</p>
+                <p class="text-sm font-black text-red-600 leading-none mt-1">R$ 59,90 <span class="text-[9px] text-slate-600">kg</span></p>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white rounded-xl p-2 shadow border border-slate-200 text-center">
+              <div class="h-10 flex items-center justify-center text-xl">🍺</div>
+              <p class="text-[10px] font-bold text-slate-800 truncate">Heineken 350ml</p>
+              <p class="text-xs font-black text-red-600">R$ 4,89</p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white rounded-xl p-2 shadow border border-slate-200 text-center">
+              <div class="h-10 flex items-center justify-center text-xl">🧀</div>
+              <p class="text-[10px] font-bold text-slate-800 truncate">Mussarela 100g</p>
+              <p class="text-xs font-black text-red-600">R$ 4,99</p>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-white rounded-xl p-2 shadow border border-slate-200 text-center">
+              <div class="h-10 flex items-center justify-center text-xl">☕</div>
+              <p class="text-[10px] font-bold text-slate-800 truncate">Café Pilão 500g</p>
+              <p class="text-xs font-black text-red-600">R$ 18,90</p>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="bg-white rounded-xl p-2 shadow border border-slate-200 text-center">
+              <div class="h-10 flex items-center justify-center text-xl">🍚</div>
+              <p class="text-[10px] font-bold text-slate-800 truncate">Arroz Tio João 5kg</p>
+              <p class="text-xs font-black text-red-600">R$ 29,90</p>
+            </div>
+          </div>
+
+          <!-- Rodapé do Encarte -->
+          <div class="bg-black/60 backdrop-blur rounded-lg px-3 py-1.5 text-center text-[10px] text-white">
+            Ofertas válidas de 14/10 a 19/10 ou enquanto durarem os estoques. Fotos meramente ilustrativas.
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       MODAL DE EXPLICAÇÃO UX (DESIGN RATIONALE)
+       ========================================== -->
+  <div id="modalUX" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6 hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-orange-600/20 text-orange-400 flex items-center justify-center font-bold">
+            💡
+          </div>
+          <h2 class="text-base font-bold text-white">Por que esta estrutura resolve a bagunça?</h2>
+        </div>
+        <button onclick="toggleComparativo()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+          <h4 class="font-bold text-orange-400 mb-1 flex items-center gap-1.5">
+            <span>1. Separação de Ações Globais vs Ações de Conteúdo</span>
+          </h4>
+          <p class="text-slate-400">
+            <strong>Antes:</strong> Os botões <em>Salvar Encarte</em> e <em>Baixar PNG</em> ficavam espremidos no topo da coluna lateral, competindo com formatos e seletores.<br>
+            <strong>Agora:</strong> Foram promovidos para a <strong>Barra Superior de Ações</strong> (padrão Figma/Canva), com feedback de salvamento automático e menu de exportação limpo.
+          </p>
+        </div>
+
+        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+          <h4 class="font-bold text-orange-400 mb-1 flex items-center gap-1.5">
+            <span>2. Painel Lateral Dividido em Abas com Propósito</span>
+          </h4>
+          <p class="text-slate-400">
+            <strong>Antes:</strong> Uma única coluna vertical interminável acumulava Formato, Resolução, Capa, Título, Produtos, Destaque, Cores e Sliders.<br>
+            <strong>Agora:</strong> 4 abas bem focadas: <strong>Produtos</strong> (o dia a dia do usuário), <strong>Capa</strong> (identidade), <strong>Textos</strong> (validade) e <strong>Estilo</strong>.
+          </p>
+        </div>
+
+        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+          <h4 class="font-bold text-orange-400 mb-1 flex items-center gap-1.5">
+            <span>3. Eliminação de Ruído Técnico do Canvas</span>
+          </h4>
+          <p class="text-slate-400">
+            <strong>Antes:</strong> Sliders de <em>Altura</em> e <em>Offset Topo</em> ficavam na barra do Canvas o tempo todo atrapalhando a visão.<br>
+            <strong>Agora:</strong> O Canvas possui apenas controles de visualização (Zoom e Encaixar). O ajuste de calibração fica guardado na aba <em>Capa & Tema</em> para ser usado apenas quando necessário.
+          </p>
+        </div>
+
+        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+          <h4 class="font-bold text-orange-400 mb-1 flex items-center gap-1.5">
+            <span>4. Linha do Tempo de Lâminas (Filmstrip)</span>
+          </h4>
+          <p class="text-slate-400">
+            O usuário navega e adiciona lâminas de carrossel de forma visual e linear, sabendo quantos produtos já preencheu em cada lâmina sem confusão mental.
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex justify-end">
+        <button onclick="toggleComparativo()" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs transition">
+          Entendi, voltar ao Protótipo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Inicializar ícones Lucide
+    lucide.createIcons();
+
+    // Troca de Abas do Painel Lateral
+    function switchTab(tabName) {
+      const tabs = ['produtos', 'tema', 'textos', 'estilo'];
+      tabs.forEach(t => {
+        const content = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tabName) {
+          content.classList.remove('hidden');
+          btn.classList.add('bg-orange-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-400');
+        } else {
+          content.classList.add('hidden');
+          btn.classList.remove('bg-orange-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-400');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    // Alternar Formato
+    function setFormat(fmt) {
+      const btnPost = document.getElementById('fmtPost');
+      const btnStory = document.getElementById('fmtStory');
+      if (fmt === 'post') {
+        btnPost.className = 'px-2.5 py-1 rounded bg-orange-600 text-white font-bold transition flex items-center gap-1';
+        btnStory.className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white transition flex items-center gap-1';
+      } else {
+        btnStory.className = 'px-2.5 py-1 rounded bg-orange-600 text-white font-bold transition flex items-center gap-1';
+        btnPost.className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white transition flex items-center gap-1';
+      }
+    }
+
+    // Modal Explicativo
+    function toggleComparativo() {
+      const modal = document.getElementById('modalUX');
+      modal.classList.toggle('hidden');
+    }
+  </script>
+</body>
+</html>
