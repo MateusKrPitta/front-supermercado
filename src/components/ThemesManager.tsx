@@ -13,7 +13,7 @@ import {
   Image as ImageIcon,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { themeService, uploadService } from '../services/api'
+import { themeService, uploadService, resolveAssetUrl } from '../services/api'
 import type { Theme, PaginationMeta } from '../types'
 import { useToast } from '../context/ToastContext'
 import { CoverStudioModal } from './CoverStudioModal'
@@ -110,7 +110,7 @@ export const ThemesManager: FC<ThemesManagerProps> = ({ onSelectTheme, activeThe
       if (type === 'bg') setUploadingBg(true)
 
       const res = await uploadService.uploadFile(file)
-      const url = res.url.startsWith('http') ? res.url : `http://localhost:3333${res.url}`
+      const url = resolveAssetUrl(res.url)
 
       setFormData((prev) => ({
         ...prev,

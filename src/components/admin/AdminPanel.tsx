@@ -24,18 +24,10 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
-import { adminService, uploadService } from '../../services/api'
+import { adminService, uploadService, resolveAssetUrl } from '../../services/api'
 import type { AdminCompanyItem, AdminDashboardResponse, PaginationMeta } from '../../types'
 import { PaginationBar } from '../PaginationBar'
 import { ProductsManager } from '../ProductsManager'
-
-const API_ORIGIN = 'http://localhost:3333'
-
-function resolveAssetUrl(url?: string | null) {
-  if (!url) return ''
-  if (url.startsWith('http') || url.startsWith('data:')) return url
-  return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`
-}
 
 interface CompanyFormState {
   name: string
@@ -49,6 +41,9 @@ interface CompanyFormState {
   serviceBadge: string
   logoUrl: string
   isActive: boolean
+  planName: string
+  expiresAt: string
+  maxFlyers: string
 }
 
 const emptyForm: CompanyFormState = {
@@ -63,6 +58,9 @@ const emptyForm: CompanyFormState = {
   serviceBadge: '',
   logoUrl: '',
   isActive: true,
+  planName: 'Mensal',
+  expiresAt: '',
+  maxFlyers: '',
 }
 
 export const AdminPanel: React.FC = () => {
@@ -139,6 +137,9 @@ export const AdminPanel: React.FC = () => {
       serviceBadge: company.serviceBadge || '',
       logoUrl: company.logoUrl || '',
       isActive: company.isActive,
+      planName: company.planName || 'Mensal',
+      expiresAt: company.expiresAt ? String(company.expiresAt).slice(0, 10) : '',
+      maxFlyers: company.maxFlyers ? String(company.maxFlyers) : '',
     })
     setIsModalOpen(true)
   }
@@ -189,6 +190,9 @@ export const AdminPanel: React.FC = () => {
           serviceBadge: form.serviceBadge.trim() || null,
           logoUrl: form.logoUrl || null,
           isActive: form.isActive,
+          planName: form.planName.trim() || 'Mensal',
+          expiresAt: form.expiresAt.trim() || null,
+          maxFlyers: form.maxFlyers.trim() ? Number(form.maxFlyers) : null,
         })
         toast.success('Empresa atualizada com sucesso!')
       } else {
@@ -204,6 +208,9 @@ export const AdminPanel: React.FC = () => {
           serviceBadge: form.serviceBadge.trim() || undefined,
           logoUrl: form.logoUrl || null,
           isActive: form.isActive,
+          planName: form.planName.trim() || 'Mensal',
+          expiresAt: form.expiresAt.trim() || null,
+          maxFlyers: form.maxFlyers.trim() ? Number(form.maxFlyers) : null,
         })
         toast.success('Empresa cadastrada com sucesso! Ela já pode fazer login no sistema.')
       }
@@ -504,6 +511,7 @@ export const AdminPanel: React.FC = () => {
                       <tr className="border-b border-slate-800 bg-slate-950/60 text-[11px] font-black uppercase tracking-wider text-slate-400">
                         <th className="py-3.5 px-4">Empresa</th>
                         <th className="py-3.5 px-4">Acesso &amp; Contato</th>
+                        <th className="py-3.5 px-4 text-center">Plano &amp; Validade</th>
                         <th className="py-3.5 px-4 text-center">Encartes</th>
                         <th className="py-3.5 px-4 text-center">Produtos</th>
                         <th className="py-3.5 px-4 text-center">Capas</th>
@@ -562,6 +570,35 @@ export const AdminPanel: React.FC = () => {
                             </div>
                           </td>
 
+                          {/* Plano & Validade */}
+                          <td className="py-3.5 px-4 text-center">
+                            <div className="inline-flex flex-col items-center gap-0.5">
+                              <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200">
+                                {company.planName || 'Mensal'}
+                              </span>
+                              <span
+                                className={`text-[10px] font-semibold ${
+                                  company.isExpired
+                                    ? 'text-red-400 font-black'
+                                    : company.expiresAt
+                                    ? 'text-slate-400'
+                                    : 'text-emerald-400/80'
+                                }`}
+                              >
+                                {company.isExpired
+                                  ? 'Vencido'
+                                  : company.expiresAt
+                                  ? `Até ${new Date(company.expiresAt).toLocaleDateString('pt-BR')}`
+                                  : 'Sem vencimento'}
+                              </span>
+                              {company.maxFlyers ? (
+                                <span className="text-[9px] text-slate-500">
+                                  Máx. {company.maxFlyers} encartes
+                                </span>
+                              ) : null}
+                            </div>
+                          </td>
+
                           {/* Contadores */}
                           <td className="py-3.5 px-4 text-center">
                             <span className="inline-flex items-center justify-center min-w-[36px] px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-black text-white">
@@ -583,18 +620,24 @@ export const AdminPanel: React.FC = () => {
                           <td className="py-3.5 px-4 text-center">
                             <span
                               className={`px-2.5 py-1 rounded-full text-[10px] font-black inline-flex items-center gap-1 whitespace-nowrap ${
-                                company.isActive
-                                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                                  : 'bg-red-500/15 text-red-400 border border-red-500/30'
+                                !company.isActive
+                                  ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                                  : company.isExpired
+                                  ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                                  : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                               }`}
                             >
-                              {company.isActive ? (
+                              {!company.isActive ? (
                                 <>
-                                  <CheckCircle2 className="w-3 h-3" /> Ativa
+                                  <XCircle className="w-3 h-3" /> Inativa
+                                </>
+                              ) : company.isExpired ? (
+                                <>
+                                  <XCircle className="w-3 h-3" /> Vencida
                                 </>
                               ) : (
                                 <>
-                                  <XCircle className="w-3 h-3" /> Inativa
+                                  <CheckCircle2 className="w-3 h-3" /> Ativa
                                 </>
                               )}
                             </span>
@@ -839,6 +882,49 @@ export const AdminPanel: React.FC = () => {
                       placeholder="Av. Brasil, 1234 - Centro"
                       className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-orange-500 outline-none text-xs text-white"
                     />
+                  </div>
+
+                  {/* Plano e Vencimento */}
+                  <div className="sm:col-span-2 pt-2 border-t border-slate-800">
+                    <p className="text-[11px] font-black uppercase tracking-wider text-orange-400 mb-2.5">
+                      Plano &amp; Limites da Assinatura
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-xs font-bold text-slate-300">Plano</label>
+                        <select
+                          value={form.planName}
+                          onChange={(e) => setForm((prev) => ({ ...prev, planName: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-orange-500 outline-none text-xs text-white cursor-pointer"
+                        >
+                          <option value="Teste">Teste</option>
+                          <option value="Mensal">Mensal</option>
+                          <option value="Trimestral">Trimestral</option>
+                          <option value="Anual">Anual</option>
+                          <option value="Ilimitado">Ilimitado</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-bold text-slate-300">Vencimento (opcional)</label>
+                        <input
+                          type="date"
+                          value={form.expiresAt}
+                          onChange={(e) => setForm((prev) => ({ ...prev, expiresAt: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-orange-500 outline-none text-xs text-white"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-bold text-slate-300">Limite de Encartes</label>
+                        <input
+                          type="number"
+                          min="1"
+                          value={form.maxFlyers}
+                          onChange={(e) => setForm((prev) => ({ ...prev, maxFlyers: e.target.value }))}
+                          placeholder="Vazio = ilimitado"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-orange-500 outline-none text-xs text-white"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
 

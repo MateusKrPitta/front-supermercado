@@ -53,7 +53,7 @@ import { ImportOffersModal } from './ImportOffersModal'
 import type { ImportApplyMode } from './ImportOffersModal'
 import { SmartConvertModal } from './SmartConvertModal'
 import { EditFlyerItemModal } from './EditFlyerItemModal'
-import { flyerService, productService, themeService, uploadService } from '../services/api'
+import { flyerService, productService, themeService, uploadService, resolveAssetUrl } from '../services/api'
 import type { Flyer, Product, Theme, FlyerItem, FloatingText, GridFormat, FeaturedCardSize, FeaturedPriceLayout } from '../types'
 import { useToast } from '../context/ToastContext'
 import { useAuth } from '../context/AuthContext'
@@ -2042,7 +2042,7 @@ export const FlyerEditor: FC<FlyerEditorProps> = ({ initialFlyer, onFlyerSaved }
     try {
       toast.info('Carregando imagem de capa...')
       const res = await uploadService.uploadFile(file)
-      const url = res.url.startsWith('http') ? res.url : `http://localhost:3333${res.url}`
+      const url = resolveAssetUrl(res.url)
       setFlyer((prev) => ({ ...prev, customBackground: url }))
       toast.success('Capa atualizada com sucesso!')
     } catch (err) {

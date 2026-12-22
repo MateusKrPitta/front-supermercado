@@ -1,5 +1,6 @@
 export interface Product {
   id: number
+  companyId?: number | null
   name: string
   category: string
   imageUrl: string
@@ -128,6 +129,8 @@ export interface Flyer {
   floatingTexts?: FloatingText[]
   isGroup?: boolean
   slides?: Flyer[]
+  publicSlug?: string | null
+  isPublic?: boolean
   createdAt?: string
   updatedAt?: string
 }
@@ -144,6 +147,8 @@ export interface FlyerSummary {
   totalSlides: number
   hasFeaturedCard?: boolean
   featuredCardSize?: string
+  publicSlug?: string | null
+  isPublic?: boolean
   createdAt?: string
   updatedAt?: string
 }
@@ -170,6 +175,10 @@ export interface Company {
   businessHours?: string | null
   serviceBadge?: string | null
   isActive: boolean
+  planName?: string | null
+  expiresAt?: string | null
+  maxFlyers?: number | null
+  isExpired?: boolean
   createdAt?: string
   updatedAt?: string
 }
@@ -188,6 +197,7 @@ export interface AdminDashboardResponse {
     totalCompanies: number
     activeCompanies: number
     inactiveCompanies: number
+    expiredCompanies?: number
     totalFlyers: number
     totalProducts: number
     totalThemes: number

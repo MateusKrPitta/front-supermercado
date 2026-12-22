@@ -16,15 +16,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { profileService, uploadService } from '../services/api'
-
-const API_ORIGIN = 'http://localhost:3333'
-
-function resolveAssetUrl(url?: string | null) {
-  if (!url) return ''
-  if (url.startsWith('http') || url.startsWith('data:')) return url
-  return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`
-}
+import { profileService, uploadService, resolveAssetUrl } from '../services/api'
 
 export const CompanyProfile: React.FC = () => {
   const { user, company, updateSessionData } = useAuth()

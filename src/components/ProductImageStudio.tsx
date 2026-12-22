@@ -45,7 +45,7 @@ import {
 } from '../services/backgroundRemovalService'
 import { ImageCropModal } from './ImageCropModal'
 import type { CropResult } from './ImageCropModal'
-import { productService, uploadService } from '../services/api'
+import { productService, uploadService, resolveAssetUrl } from '../services/api'
 import type { Product } from '../types'
 import { useToast } from '../context/ToastContext'
 
@@ -1043,9 +1043,7 @@ export const ProductImageStudio: FC<ProductImageStudioProps> = ({
         const res = await uploadService.uploadFile(
           dataURLtoFile(base64Data, `${getSlug(cleanedName)}-${Date.now()}.png`)
         )
-        finalImageUrl = res.url.startsWith('http')
-          ? res.url
-          : `http://localhost:3333${res.url}`
+        finalImageUrl = resolveAssetUrl(res.url)
       } catch (uploadErr) {
         console.warn('Upload falhou, usando base64 direto:', uploadErr)
       }

@@ -16,17 +16,11 @@ import { FlyerPublishView } from './components/FlyerPublishView'
 import { CompanyProfile } from './components/CompanyProfile'
 import { LoginScreen } from './components/LoginScreen'
 import { AdminPanel } from './components/admin/AdminPanel'
+import { PublicFlyerPage } from './components/PublicFlyerPage'
 import type { Flyer } from './types'
 import { ToastProvider } from './context/ToastContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
-
-const API_ORIGIN = 'http://localhost:3333'
-
-function resolveAssetUrl(url?: string | null) {
-  if (!url) return ''
-  if (url.startsWith('http') || url.startsWith('data:')) return url
-  return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`
-}
+import { resolveAssetUrl } from './services/api'
 
 function AuthenticatedApp() {
   const { user, company, isLoading, isAuthenticated, isAdmin, logout } = useAuth()
@@ -221,6 +215,15 @@ function AuthenticatedApp() {
 }
 
 export function App() {
+  const publicMatch =
+    typeof window !== 'undefined'
+      ? window.location.pathname.match(/^\/encarte\/([^/?#]+)/i)
+      : null
+
+  if (publicMatch && publicMatch[1]) {
+    return <PublicFlyerPage slug={decodeURIComponent(publicMatch[1])} />
+  }
+
   return (
     <ToastProvider>
       <AuthProvider>

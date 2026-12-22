@@ -22,12 +22,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { CustomSelect } from './CustomSelect'
 import { ProductImageStudio } from './ProductImageStudio'
 import type { StudioProductDraft } from './ProductImageStudio'
-import { productService, uploadService } from '../services/api'
+import { productService, uploadService, resolveAssetUrl } from '../services/api'
 import type { Product, PaginationMeta } from '../types'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
 
 export const ProductsManager: FC = () => {
   const { toast, showConfirm } = useToast()
+  const { isAdmin } = useAuth()
   const [products, setProducts] = useState<Product[]>([])
   const [pagination, setPagination] = useState<PaginationMeta | null>(null)
   const [page, setPage] = useState(1)
@@ -36,6 +38,7 @@ export const ProductsManager: FC = () => {
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('Todos')
+  const [scopeFilter, setScopeFilter] = useState<'all' | 'global' | 'mine'>('all')
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table')
   const abortControllerRef = useRef<AbortController | null>(null)
 
@@ -90,6 +93,7 @@ export const ProductsManager: FC = () => {
           limit,
           q: debouncedSearch.trim() || undefined,
           category: selectedCategory !== 'Todos' ? selectedCategory : undefined,
+          scope: !isAdmin ? scopeFilter : undefined,
         },
         controller.signal
       )
@@ -114,13 +118,13 @@ export const ProductsManager: FC = () => {
     }
   }
 
-  // Recarregar quando página, limite, busca (debounced) ou categoria mudarem
+  // Recarregar quando página, limite, busca (debounced), categoria ou escopo mudarem
   useEffect(() => {
     loadProducts()
     return () => {
       abortControllerRef.current?.abort()
     }
-  }, [page, limit, debouncedSearch, selectedCategory])
+  }, [page, limit, debouncedSearch, selectedCategory, scopeFilter])
 
   // Resetar para página 1 ao buscar ou trocar categoria
   const handleSearchChange = (value: string) => {
@@ -205,9 +209,7 @@ export const ProductsManager: FC = () => {
     try {
       setUploading(true)
       const result = await uploadService.uploadFile(file)
-      const fullUrl = result.url.startsWith('http')
-        ? result.url
-        : `http://localhost:3333${result.url}`
+      const fullUrl = resolveAssetUrl(result.url)
       setFormData((prev) => ({ ...prev, imageUrl: fullUrl }))
       toast.success('Imagem carregada com sucesso!')
     } catch (err) {
@@ -328,9 +330,7 @@ export const ProductsManager: FC = () => {
       try {
         toast.info(`Atualizando foto de "${prod.name}"...`)
         const result = await uploadService.uploadFile(file)
-        const fullUrl = result.url.startsWith('http')
-          ? result.url
-          : `http://localhost:3333${result.url}`
+        const fullUrl = resolveAssetUrl(result.url)
 
         await productService.update(prod.id, {
           name: prod.name,
@@ -532,16 +532,44 @@ export const ProductsManager: FC = () => {
 
 
       {/* Barra de Filtros e Busca */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-        <div className="relative w-full md:w-80">
-          <Search className="w-5 h-5 absolute left-3 top-3 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Buscar por nome do produto..."
-            value={search}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-orange-500 transition"
-          />
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full md:w-80">
+            <Search className="w-5 h-5 absolute left-3 top-3 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Buscar por nome do produto..."
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:border-orange-500 transition"
+            />
+          </div>
+
+          {!isAdmin && (
+            <div className="flex items-center p-1 bg-slate-900 border border-slate-800 rounded-xl shrink-0">
+              {[
+                { id: 'all', label: 'Todos' },
+                { id: 'global', label: 'Catálogo Global' },
+                { id: 'mine', label: 'Meus Produtos' },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setScopeFilter(opt.id as 'all' | 'global' | 'mine')
+                    setPage(1)
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    scopeFilter === opt.id
+                      ? 'bg-orange-600 text-white shadow'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Categorias Pills */}

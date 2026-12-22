@@ -55,7 +55,7 @@ import {
 } from '../services/backgroundRemovalService'
 import { ImageCropModal } from './ImageCropModal'
 import type { CropResult } from './ImageCropModal'
-import { themeService, uploadService } from '../services/api'
+import { themeService, uploadService, resolveAssetUrl } from '../services/api'
 import type { Theme } from '../types'
 import { useToast } from '../context/ToastContext'
 import { GOOGLE_FONTS, formatFontFamilyCss } from '../constants/googleFonts'
@@ -1520,9 +1520,7 @@ export const CoverStudioModal: FC<CoverStudioModalProps> = ({
         const res = await uploadService.uploadFile(
           dataURLtoFile(dataUrl, `${getSlug(cleanedName)}-${format.toLowerCase()}-${Date.now()}.png`)
         )
-        finalBgUrl = res.url.startsWith('http')
-          ? res.url
-          : `http://localhost:3333${res.url}`
+        finalBgUrl = resolveAssetUrl(res.url)
       } catch (uploadErr) {
         console.warn('Falha no upload, usando base64 direto:', uploadErr)
       }

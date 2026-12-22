@@ -22,10 +22,18 @@ import {
   Film,
   Image as ImageIcon,
   Eye,
+  FileDown,
+  QrCode,
+  ExternalLink,
+  Globe,
+  Loader2,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPng, toJpeg } from 'html-to-image'
+import { jsPDF } from 'jspdf'
+import QRCode from 'qrcode'
 import type { Flyer, Theme } from '../types'
+import { flyerService } from '../services/api'
 import { FlyerCanvas } from './FlyerCanvas'
 import {
   generateFlyerCaption,
@@ -81,8 +89,14 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
   const [isGenerating, setIsGenerating] = useState(false)
   const [isCopied, setIsCopied] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
+  const [isExportingPdf, setIsExportingPdf] = useState(false)
   const [showApiModal, setShowApiModal] = useState(false)
   const [apiKeyInput, setApiKeyInput] = useState('')
+  const [showPublicModal, setShowPublicModal] = useState(false)
+  const [isTogglingPublic, setIsTogglingPublic] = useState(false)
+  const [isPublic, setIsPublic] = useState(Boolean(flyer.isPublic))
+  const [publicSlug, setPublicSlug] = useState<string | null>(flyer.publicSlug || null)
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('')
 
   const activeFlyerSlide = slides[activeSlideIndex] || flyer
   const selectedTheme = themes.find((t) => t.id === activeFlyerSlide.themeId) || themes[0]
@@ -233,6 +247,105 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
     }
   }
 
+  const publicUrl =
+    publicSlug && typeof window !== 'undefined'
+      ? `${window.location.origin}/encarte/${publicSlug}`
+      : ''
+
+  useEffect(() => {
+    if (!publicUrl) {
+      setQrCodeDataUrl('')
+      return
+    }
+    QRCode.toDataURL(publicUrl, {
+      width: 320,
+      margin: 2,
+      color: { dark: '#0f172a', light: '#ffffff' },
+    })
+      .then(setQrCodeDataUrl)
+      .catch(() => setQrCodeDataUrl(''))
+  }, [publicUrl])
+
+  const handleOpenPublicModal = async () => {
+    setShowPublicModal(true)
+    if (!flyer.id) return
+    if (!isPublic || !publicSlug) {
+      await handleTogglePublicLink(true)
+    }
+  }
+
+  const handleTogglePublicLink = async (nextState: boolean) => {
+    if (!flyer.id) {
+      toast.warning('Salve o encarte primeiro para gerar o link público.')
+      return
+    }
+    try {
+      setIsTogglingPublic(true)
+      const res = await flyerService.publishPublic(flyer.id, nextState)
+      setIsPublic(res.isPublic)
+      setPublicSlug(res.publicSlug)
+      toast.success(
+        res.isPublic
+          ? 'Link público e QR Code ativados!'
+          : 'Link público desativado.'
+      )
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Erro ao atualizar link público.')
+    } finally {
+      setIsTogglingPublic(false)
+    }
+  }
+
+  const handleExportPdf = async () => {
+    if (!canvasRef.current) return
+    try {
+      setIsExportingPdf(true)
+      toast.info('Gerando PDF A4 para impressão...')
+
+      const container = (canvasRef.current.id === 'flyer-render-container'
+        ? canvasRef.current
+        : canvasRef.current.querySelector('#flyer-render-container')) as HTMLElement
+      if (!container) throw new Error('Container do encarte não encontrado')
+
+      const dataUrl = await toPng(container, {
+        pixelRatio: 2,
+        quality: 1,
+        cacheBust: true,
+      })
+
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+      })
+      const pageW = pdf.internal.pageSize.getWidth()
+      const pageH = pdf.internal.pageSize.getHeight()
+      const margin = 6
+      const maxW = pageW - margin * 2
+      const maxH = pageH - margin * 2
+
+      const imgAspect = isStory ? 1080 / 1920 : 1080 / 1350
+      let drawW = maxW
+      let drawH = drawW / imgAspect
+      if (drawH > maxH) {
+        drawH = maxH
+        drawW = drawH * imgAspect
+      }
+      const x = (pageW - drawW) / 2
+      const y = (pageH - drawH) / 2
+
+      pdf.addImage(dataUrl, 'PNG', x, y, drawW, drawH, undefined, 'FAST')
+      const cleanTitle = (flyer.title || 'encarte').replace(/[^a-zA-Z0-9]/g, '_')
+      pdf.save(`${cleanTitle}_lamina_${activeSlideIndex + 1}_A4.pdf`)
+      toast.success('PDF A4 gerado com sucesso!')
+    } catch (err) {
+      console.error('Erro ao gerar PDF:', err)
+      toast.error('Erro ao gerar o PDF para impressão.')
+    } finally {
+      setIsExportingPdf(false)
+    }
+  }
+
   const toneOptions: { id: CaptionTone; label: string; icon: any; desc: string }[] = [
     {
       id: 'promocional',
@@ -313,6 +426,33 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
             <Download className="w-4 h-4 text-amber-400" />
             Baixar Imagem Atual
           </button>
+
+          <button
+            onClick={handleExportPdf}
+            disabled={isExportingPdf}
+            type="button"
+            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            title="Gerar arquivo PDF em formato A4 pronto para impressão"
+          >
+            {isExportingPdf ? (
+              <Loader2 className="w-4 h-4 animate-spin text-orange-400" />
+            ) : (
+              <FileDown className="w-4 h-4 text-emerald-400" />
+            )}
+            Exportar PDF (A4)
+          </button>
+
+          {flyer.id && (
+            <button
+              onClick={handleOpenPublicModal}
+              type="button"
+              className="px-4 py-2 rounded-xl bg-orange-600/20 hover:bg-orange-600/35 text-orange-300 text-xs font-bold border border-orange-500/40 flex items-center gap-1.5 transition cursor-pointer"
+              title="Gerar link público do encarte e QR Code para clientes"
+            >
+              <QrCode className="w-4 h-4" />
+              Link &amp; QR Code
+            </button>
+          )}
 
           <button
             onClick={() => setShowApiModal(true)}
@@ -695,6 +835,104 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
                   Salvar Chave
                 </button>
               </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Modal Link Público & QR Code */}
+        {showPublicModal && (
+          <div
+            className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setShowPublicModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-6 shadow-2xl space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Globe className="w-5 h-5 text-orange-400" />
+                  <h3 className="text-sm font-black text-white">Link Público &amp; QR Code</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPublicModal(false)}
+                  className="text-slate-400 hover:text-white cursor-pointer text-sm font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3">
+                <div>
+                  <p className="text-xs font-bold text-white">Página pública das ofertas</p>
+                  <p className="text-[11px] text-slate-400">
+                    {isPublic ? 'Ativa para qualquer cliente com o link' : 'Desativada'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={isTogglingPublic}
+                  onClick={() => handleTogglePublicLink(!isPublic)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition cursor-pointer disabled:opacity-50 ${
+                    isPublic
+                      ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-red-600/20 hover:text-red-300'
+                      : 'bg-orange-600 text-white hover:bg-orange-500'
+                  }`}
+                >
+                  {isTogglingPublic ? '...' : isPublic ? 'Ativo' : 'Ativar'}
+                </button>
+              </div>
+
+              {isPublic && publicUrl && (
+                <>
+                  {qrCodeDataUrl && (
+                    <div className="flex flex-col items-center gap-2 bg-white rounded-2xl p-4">
+                      <img src={qrCodeDataUrl} alt="QR Code do Encarte" className="w-44 h-44" />
+                      <a
+                        href={qrCodeDataUrl}
+                        download={`qrcode-${publicSlug}.png`}
+                        className="text-xs font-black text-orange-600 hover:text-orange-700 inline-flex items-center gap-1"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Baixar QR Code (PNG)
+                      </a>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value={publicUrl}
+                      className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(publicUrl)
+                        toast.success('Link público copiado!')
+                      }}
+                      className="px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black cursor-pointer"
+                    >
+                      Copiar
+                    </button>
+                  </div>
+
+                  <a
+                    href={publicUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 flex items-center justify-center gap-1.5 transition"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 text-orange-400" />
+                    Abrir Página Pública em Nova Aba
+                  </a>
+                </>
+              )}
             </motion.div>
           </div>
         )}

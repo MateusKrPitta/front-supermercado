@@ -37,7 +37,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { removeBackgroundAI, removeSolidBackground, loadImage } from '../services/backgroundRemovalService'
 import { ImageCropModal } from './ImageCropModal'
 import type { CropResult } from './ImageCropModal'
-import { uploadService } from '../services/api'
+import { uploadService, resolveAssetUrl } from '../services/api'
 import { useToast } from '../context/ToastContext'
 
 export interface ImageLayer {
@@ -792,9 +792,7 @@ export const ProductImageStudioModal: FC<ProductImageStudioModalProps> = ({
         const res = await uploadService.uploadFile(
           dataURLtoFile(base64Data, `${fileSlug || 'produto'}-${Date.now()}.png`)
         )
-        const fullUrl = res.url.startsWith('http')
-          ? res.url
-          : `http://localhost:3333${res.url}`
+        const fullUrl = resolveAssetUrl(res.url)
 
         onSave(fullUrl, cleanedName || undefined)
         toast.success('Imagem do produto gerada e salva com sucesso!')

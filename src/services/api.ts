@@ -32,8 +32,20 @@ export function setStoredToken(token: string | null) {
   } catch {}
 }
 
+export const API_ORIGIN = (
+  import.meta.env.VITE_API_URL || 'http://localhost:3333'
+).replace(/\/+$/, '')
+
+export function resolveAssetUrl(url?: string | null): string {
+  if (!url) return ''
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:') || url.startsWith('blob:')) {
+    return url
+  }
+  return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`
+}
+
 export const api = axios.create({
-  baseURL: 'http://localhost:3333/api',
+  baseURL: `${API_ORIGIN}/api`,
   timeout: 30000,
 })
 
@@ -108,6 +120,9 @@ export const adminService = {
     serviceBadge?: string
     logoUrl?: string | null
     isActive?: boolean
+    planName?: string
+    expiresAt?: string | null
+    maxFlyers?: number | null
   }) => api.post<AdminCompanyItem>('/admin/companies', data).then((res) => res.data),
   updateCompany: (
     id: number,
@@ -122,6 +137,9 @@ export const adminService = {
       serviceBadge?: string | null
       logoUrl?: string | null
       isActive?: boolean
+      planName?: string
+      expiresAt?: string | null
+      maxFlyers?: number | null
     }
   ) => api.put<AdminCompanyItem>(`/admin/companies/${id}`, data).then((res) => res.data),
   resetCompanyPassword: (id: number, password: string) =>
@@ -133,14 +151,14 @@ export const adminService = {
 }
 
 export const productService = {
-  getAll: (q?: string, category?: string) =>
+  getAll: (q?: string, category?: string, scope?: 'all' | 'mine' | 'global') =>
     api
       .get<Product[] | PaginatedResponse<Product>>('/products', {
-        params: { all: '1', q, category },
+        params: { all: '1', q, category, scope },
       })
       .then((res) => (Array.isArray(res.data) ? res.data : res.data?.data || [])),
   getPaginated: (
-    params: { page?: number; limit?: number; q?: string; category?: string },
+    params: { page?: number; limit?: number; q?: string; category?: string; scope?: 'all' | 'mine' | 'global' },
     signal?: AbortSignal
   ) =>
     api.get<PaginatedResponse<Product>>('/products', { params, signal }).then((res) => res.data),
@@ -206,6 +224,52 @@ export const flyerService = {
     api.delete(`/flyers/${id}`).then((res) => res.data),
   duplicate: (id: number) =>
     api.post<Flyer>(`/flyers/${id}/duplicate`).then((res) => res.data),
+  publishPublic: (id: number, isPublic = true) =>
+    api
+      .post<{ id: number; isPublic: boolean; publicSlug: string | null }>(
+        `/flyers/${id}/publish-public`,
+        { isPublic }
+      )
+      .then((res) => res.data),
+}
+
+export interface PublicFlyerResponse {
+  flyer: {
+    id: number
+    title: string
+    format: string
+    marketName?: string | null
+    validityText?: string | null
+    serviceBadge?: string | null
+    whatsapp?: string
+    businessHours?: string
+    address?: string
+    items: Array<{
+      name: string
+      price: string
+      imageUrl: string
+      isFeatured?: boolean
+    }>
+    publicSlug: string
+    updatedAt?: string
+  }
+  company: {
+    name: string
+    logoUrl?: string | null
+    whatsapp?: string | null
+    address?: string | null
+    businessHours?: string | null
+  } | null
+  theme: {
+    primaryColor?: string | null
+    secondaryColor?: string | null
+    badgeColor?: string | null
+  } | null
+}
+
+export const publicFlyerService = {
+  getBySlug: (slug: string) =>
+    api.get<PublicFlyerResponse>(`/public/flyers/${encodeURIComponent(slug)}`).then((res) => res.data),
 }
 
 export const uploadService = {
