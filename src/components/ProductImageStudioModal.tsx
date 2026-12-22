@@ -39,6 +39,8 @@ import { ImageCropModal } from './ImageCropModal'
 import type { CropResult } from './ImageCropModal'
 import { uploadService, resolveAssetUrl } from '../services/api'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
+import { getPlanConfig } from '../constants/plans'
 
 export interface ImageLayer {
   id: string
@@ -85,6 +87,9 @@ export const ProductImageStudioModal: FC<ProductImageStudioModalProps> = ({
   productName,
 }) => {
   const { toast } = useToast()
+  const { company, isAdmin } = useAuth()
+  const plan = getPlanConfig(company?.planName)
+  const canUseAiBg = isAdmin || plan.features.allowAiBgRemoval
 
   const [layers, setLayers] = useState<ImageLayer[]>([])
   const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
@@ -508,6 +513,12 @@ export const ProductImageStudioModal: FC<ProductImageStudioModalProps> = ({
   // REMOÇÃO DE FUNDO COM IA
   // ========================================================
   const handleRemoveBackgroundAI = async () => {
+    if (!canUseAiBg) {
+      toast.warning(
+        `A Remoção de Fundo com IA está disponível a partir do plano Profissional. No plano ${plan.name}, use o Recorte ou Fundo Claro Instantâneo.`
+      )
+      return
+    }
     if (!selectedLayer) {
       toast.warning('Selecione uma imagem para remover o fundo.')
       return

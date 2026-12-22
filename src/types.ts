@@ -165,6 +165,26 @@ export interface AuthUser {
   updatedAt?: string
 }
 
+export interface PlanFeatures {
+  allowStory: boolean
+  allowAiBgRemoval: boolean
+  allowCoverStudio: boolean
+  allowBatchImport: boolean
+  allowPdfExport: boolean
+  allowPublicLink: boolean
+  allowAiCaption: boolean
+}
+
+export interface CompanyPlanConfig {
+  id: 'basico' | 'profissional' | 'premium' | 'teste'
+  name: string
+  priceMonthly: number
+  maxFlyersPerWeek: number | null
+  maxOwnProducts: number | null
+  maxBranches: number
+  features: PlanFeatures
+}
+
 export interface Company {
   id: number
   name: string
@@ -176,6 +196,7 @@ export interface Company {
   serviceBadge?: string | null
   isActive: boolean
   planName?: string | null
+  planConfig?: CompanyPlanConfig
   expiresAt?: string | null
   maxFlyers?: number | null
   isExpired?: boolean

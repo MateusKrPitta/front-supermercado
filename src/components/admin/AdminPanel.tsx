@@ -28,6 +28,7 @@ import { adminService, uploadService, resolveAssetUrl } from '../../services/api
 import type { AdminCompanyItem, AdminDashboardResponse, PaginationMeta } from '../../types'
 import { PaginationBar } from '../PaginationBar'
 import { ProductsManager } from '../ProductsManager'
+import { getPlanConfig } from '../../constants/plans'
 
 interface CompanyFormState {
   name: string
@@ -58,9 +59,15 @@ const emptyForm: CompanyFormState = {
   serviceBadge: '',
   logoUrl: '',
   isActive: true,
-  planName: 'Mensal',
+  planName: 'Profissional',
   expiresAt: '',
   maxFlyers: '',
+}
+
+function addDaysToIsoDate(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return d.toISOString().slice(0, 10)
 }
 
 export const AdminPanel: React.FC = () => {
@@ -897,15 +904,38 @@ export const AdminPanel: React.FC = () => {
                           onChange={(e) => setForm((prev) => ({ ...prev, planName: e.target.value }))}
                           className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-orange-500 outline-none text-xs text-white cursor-pointer"
                         >
-                          <option value="Teste">Teste</option>
-                          <option value="Mensal">Mensal</option>
-                          <option value="Trimestral">Trimestral</option>
-                          <option value="Anual">Anual</option>
-                          <option value="Ilimitado">Ilimitado</option>
+                          <option value="Teste">Teste (7 dias grátis)</option>
+                          <option value="Básico">Básico — R$ 97/mês (3/sem)</option>
+                          <option value="Profissional">Profissional — R$ 197/mês (10/sem)</option>
+                          <option value="Premium">Premium — R$ 347/mês (Ilimitado)</option>
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-bold text-slate-300">Vencimento (opcional)</label>
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-slate-300">Vencimento</label>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setForm((prev) => ({ ...prev, expiresAt: addDaysToIsoDate(7) }))
+                              }
+                              className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-bold text-slate-300 cursor-pointer"
+                              title="Definir vencimento para daqui 7 dias"
+                            >
+                              +7d
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setForm((prev) => ({ ...prev, expiresAt: addDaysToIsoDate(30) }))
+                              }
+                              className="px-1.5 py-0.5 rounded bg-orange-600/20 hover:bg-orange-600/35 text-[9px] font-bold text-orange-300 cursor-pointer"
+                              title="Definir vencimento para daqui 30 dias"
+                            >
+                              +30d
+                            </button>
+                          </div>
+                        </div>
                         <input
                           type="date"
                           value={form.expiresAt}
@@ -914,17 +944,38 @@ export const AdminPanel: React.FC = () => {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-bold text-slate-300">Limite de Encartes</label>
+                        <label className="text-xs font-bold text-slate-300">
+                          Limite Extra (opcional)
+                        </label>
                         <input
                           type="number"
                           min="1"
                           value={form.maxFlyers}
                           onChange={(e) => setForm((prev) => ({ ...prev, maxFlyers: e.target.value }))}
-                          placeholder="Vazio = ilimitado"
+                          placeholder="Vazio = padrão do plano"
                           className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-orange-500 outline-none text-xs text-white"
                         />
                       </div>
                     </div>
+                    {(() => {
+                      const cfg = getPlanConfig(form.planName)
+                      return (
+                        <p className="mt-2 text-[11px] text-slate-400 bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2">
+                          <strong className="text-orange-300">{cfg.name}</strong>:{' '}
+                          {cfg.maxFlyersPerWeek
+                            ? `até ${cfg.maxFlyersPerWeek} encartes/semana`
+                            : 'encartes ilimitados'}
+                          {' • '}
+                          {cfg.maxOwnProducts
+                            ? `até ${cfg.maxOwnProducts} produtos próprios`
+                            : 'produtos ilimitados'}
+                          {' • '}
+                          {cfg.features.allowAiBgRemoval
+                            ? 'IA + Story + PDF + Link Público liberados'
+                            : 'Post PNG + Catálogo Global (sem IA/PDF/QR)'}
+                        </p>
+                      )
+                    })()}
                   </div>
                 </div>
 

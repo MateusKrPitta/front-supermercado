@@ -16,6 +16,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { themeService, uploadService, resolveAssetUrl } from '../services/api'
 import type { Theme, PaginationMeta } from '../types'
 import { useToast } from '../context/ToastContext'
+import { useAuth } from '../context/AuthContext'
+import { getPlanConfig } from '../constants/plans'
 import { CoverStudioModal } from './CoverStudioModal'
 import type { CoverStudioDraft } from './CoverStudioModal'
 import { PaginationBar } from './PaginationBar'
@@ -27,6 +29,9 @@ interface ThemesManagerProps {
 
 export const ThemesManager: FC<ThemesManagerProps> = ({ onSelectTheme, activeThemeId }) => {
   const { toast, showConfirm } = useToast()
+  const { company, isAdmin } = useAuth()
+  const plan = getPlanConfig(company?.planName)
+  const canUseCoverStudio = isAdmin || plan.features.allowCoverStudio
   const [themes, setThemes] = useState<Theme[]>([])
   const [pagination, setPagination] = useState<PaginationMeta | null>(null)
   const [page, setPage] = useState(1)
@@ -228,14 +233,28 @@ export const ThemesManager: FC<ThemesManagerProps> = ({ onSelectTheme, activeThe
 
           <button
             onClick={() => {
+              if (!canUseCoverStudio) {
+                toast.warning(
+                  `O Estúdio de Capas está disponível a partir do plano Profissional. Seu plano atual é ${plan.name}.`
+                )
+                return
+              }
               setCoverStudioDraft(null)
               setIsCoverStudioOpen(true)
             }}
-            className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-xs flex items-center gap-1.5 shadow transition cursor-pointer"
-            title="Criar capa personalizada para Post ou Story com imagens, remoção de fundo, camadas e texto"
+            className={`px-3.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 shadow transition cursor-pointer ${
+              canUseCoverStudio
+                ? 'bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white'
+                : 'bg-slate-800 text-slate-400 border border-slate-700 hover:border-amber-500/40'
+            }`}
+            title={
+              canUseCoverStudio
+                ? 'Criar capa personalizada para Post ou Story com imagens, remoção de fundo, camadas e texto'
+                : 'Recurso disponível a partir do plano Profissional'
+            }
           >
             <Sparkles className="w-3.5 h-3.5 text-yellow-100" />
-            Criar Capa no Estúdio
+            {canUseCoverStudio ? 'Criar Capa no Estúdio' : 'Estúdio de Capas (Pro)'}
           </button>
 
           <button

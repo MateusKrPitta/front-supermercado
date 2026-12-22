@@ -27,6 +27,7 @@ import {
   ExternalLink,
   Globe,
   Loader2,
+  Lock,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPng, toJpeg } from 'html-to-image'
@@ -34,6 +35,7 @@ import { jsPDF } from 'jspdf'
 import QRCode from 'qrcode'
 import type { Flyer, Theme } from '../types'
 import { flyerService } from '../services/api'
+import { getPlanConfig } from '../constants/plans'
 import { FlyerCanvas } from './FlyerCanvas'
 import {
   generateFlyerCaption,
@@ -61,7 +63,10 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
   onEdit,
 }) => {
   const { toast } = useToast()
-  const { company } = useAuth()
+  const { company, isAdmin } = useAuth()
+  const plan = useMemo(() => getPlanConfig(company?.planName), [company?.planName])
+  const canExportPdf = isAdmin || plan.features.allowPdfExport
+  const canUsePublicLink = isAdmin || plan.features.allowPublicLink
   const canvasRef = useRef<HTMLDivElement>(null)
   const variationIndexRef = useRef(0)
 
@@ -267,6 +272,12 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
   }, [publicUrl])
 
   const handleOpenPublicModal = async () => {
+    if (!canUsePublicLink) {
+      toast.warning(
+        `Link Público e QR Code estão disponíveis a partir do plano Profissional. Seu plano atual é ${plan.name}.`
+      )
+      return
+    }
     setShowPublicModal(true)
     if (!flyer.id) return
     if (!isPublic || !publicSlug) {
@@ -297,6 +308,12 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
   }
 
   const handleExportPdf = async () => {
+    if (!canExportPdf) {
+      toast.warning(
+        `Exportação em PDF (A4) está disponível a partir do plano Profissional. Seu plano atual é ${plan.name}.`
+      )
+      return
+    }
     if (!canvasRef.current) return
     try {
       setIsExportingPdf(true)
@@ -431,13 +448,23 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
             onClick={handleExportPdf}
             disabled={isExportingPdf}
             type="button"
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
-            title="Gerar arquivo PDF em formato A4 pronto para impressão"
+            className={`px-4 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 ${
+              canExportPdf
+                ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-amber-500/40'
+            }`}
+            title={
+              canExportPdf
+                ? 'Gerar arquivo PDF em formato A4 pronto para impressão'
+                : 'Recurso disponível a partir do plano Profissional'
+            }
           >
             {isExportingPdf ? (
               <Loader2 className="w-4 h-4 animate-spin text-orange-400" />
-            ) : (
+            ) : canExportPdf ? (
               <FileDown className="w-4 h-4 text-emerald-400" />
+            ) : (
+              <Lock className="w-3.5 h-3.5 text-amber-400" />
             )}
             Exportar PDF (A4)
           </button>
@@ -446,10 +473,22 @@ export const FlyerPublishView: FC<FlyerPublishViewProps> = ({
             <button
               onClick={handleOpenPublicModal}
               type="button"
-              className="px-4 py-2 rounded-xl bg-orange-600/20 hover:bg-orange-600/35 text-orange-300 text-xs font-bold border border-orange-500/40 flex items-center gap-1.5 transition cursor-pointer"
-              title="Gerar link público do encarte e QR Code para clientes"
+              className={`px-4 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition cursor-pointer ${
+                canUsePublicLink
+                  ? 'bg-orange-600/20 hover:bg-orange-600/35 text-orange-300 border-orange-500/40'
+                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:border-amber-500/40'
+              }`}
+              title={
+                canUsePublicLink
+                  ? 'Gerar link público do encarte e QR Code para clientes'
+                  : 'Recurso disponível a partir do plano Profissional'
+              }
             >
-              <QrCode className="w-4 h-4" />
+              {canUsePublicLink ? (
+                <QrCode className="w-4 h-4" />
+              ) : (
+                <Lock className="w-3.5 h-3.5 text-amber-400" />
+              )}
               Link &amp; QR Code
             </button>
           )}

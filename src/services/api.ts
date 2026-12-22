@@ -81,7 +81,13 @@ export const authService = {
 
 export const profileService = {
   get: () =>
-    api.get<{ user: AuthUser; company: Company | null }>('/profile').then((res) => res.data),
+    api
+      .get<{
+        user: AuthUser
+        company: Company | null
+        usage?: { flyersLast7Days: number; totalFlyers: number; ownProducts: number } | null
+      }>('/profile')
+      .then((res) => res.data),
   update: (data: {
     fullName?: string
     email?: string

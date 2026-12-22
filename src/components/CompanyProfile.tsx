@@ -13,10 +13,13 @@ import {
   Sparkles,
   CheckCircle2,
   Mail,
+  Crown,
+  Check,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { profileService, uploadService, resolveAssetUrl } from '../services/api'
+import { COMMERCIAL_PLANS, getPlanConfig } from '../constants/plans'
 
 export const CompanyProfile: React.FC = () => {
   const { user, company, updateSessionData } = useAuth()
@@ -35,6 +38,22 @@ export const CompanyProfile: React.FC = () => {
 
   const [isSavingProfile, setIsSavingProfile] = useState(false)
   const [isUploadingLogo, setIsUploadingLogo] = useState(false)
+  const [usage, setUsage] = useState<{
+    flyersLast7Days: number
+    totalFlyers: number
+    ownProducts: number
+  } | null>(null)
+
+  const currentPlan = getPlanConfig(company?.planName)
+
+  useEffect(() => {
+    profileService
+      .get()
+      .then((res) => {
+        if (res.usage) setUsage(res.usage)
+      })
+      .catch(() => {})
+  }, [])
 
   // Senha
   const [currentPassword, setCurrentPassword] = useState('')
@@ -412,6 +431,116 @@ export const CompanyProfile: React.FC = () => {
           </button>
         </form>
       </div>
+
+      {/* ========================================================
+          MEU PLANO & COMPARATIVO DE ASSINATURA
+          ======================================================== */}
+      <section className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-orange-600/20 border border-orange-500/40 text-orange-400 flex items-center justify-center">
+              <Crown className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-black text-white uppercase tracking-wider">
+                Meu Plano &amp; Assinatura
+              </h2>
+              <p className="text-xs text-slate-400">
+                Plano atual:{' '}
+                <strong className="text-orange-300">{currentPlan.name}</strong>
+                {currentPlan.priceMonthly > 0
+                  ? ` (R$ ${currentPlan.priceMonthly}/mês)`
+                  : ' (Avaliação)'}
+                {company?.expiresAt
+                  ? ` • Válido até ${new Date(company.expiresAt).toLocaleDateString('pt-BR')}`
+                  : ' • Sem data de vencimento'}
+              </p>
+            </div>
+          </div>
+
+          {usage && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+                <span className="text-slate-400">Encartes (7 dias): </span>
+                <strong className="text-white">
+                  {usage.flyersLast7Days}
+                  {currentPlan.maxFlyersPerWeek ? ` / ${currentPlan.maxFlyersPerWeek}` : ' (∞)'}
+                </strong>
+              </div>
+              <div className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
+                <span className="text-slate-400">Produtos próprios: </span>
+                <strong className="text-white">
+                  {usage.ownProducts}
+                  {currentPlan.maxOwnProducts ? ` / ${currentPlan.maxOwnProducts}` : ' (∞)'}
+                </strong>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {COMMERCIAL_PLANS.map((plan) => {
+            const isCurrent = currentPlan.id === plan.id
+            return (
+              <div
+                key={plan.id}
+                className={`rounded-2xl p-5 border flex flex-col justify-between transition ${
+                  isCurrent
+                    ? 'bg-orange-600/10 border-orange-500 ring-1 ring-orange-500/40'
+                    : plan.popular
+                    ? 'bg-slate-950/90 border-amber-500/40'
+                    : 'bg-slate-950/60 border-slate-800'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-black text-white">{plan.name}</h3>
+                    {isCurrent ? (
+                      <span className="px-2 py-0.5 rounded-full bg-orange-600 text-white text-[10px] font-black uppercase">
+                        Seu Plano
+                      </span>
+                    ) : plan.popular ? (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase">
+                        Mais Vendido
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-[11px] text-slate-400">{plan.tagline}</p>
+
+                  <div className="pt-1">
+                    <span className="text-xs font-bold text-slate-400">R$ </span>
+                    <span className="text-2xl font-black text-white">{plan.priceMonthly}</span>
+                    <span className="text-xs text-slate-400">/mês</span>
+                  </div>
+
+                  <ul className="space-y-1.5 pt-2 border-t border-slate-800/80">
+                    {plan.highlights.map((item) => (
+                      <li key={item} className="text-xs text-slate-300 flex items-start gap-2">
+                        <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {!isCurrent && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      toast.info(
+                        `Para mudar para o plano ${plan.name} (R$ ${plan.priceMonthly}/mês), fale com o administrador do SuperOfertas.`
+                      )
+                    }
+                    className="mt-4 w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-orange-600 text-white text-xs font-black transition cursor-pointer"
+                  >
+                    Solicitar Plano {plan.name}
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </section>
     </div>
   )
 }
